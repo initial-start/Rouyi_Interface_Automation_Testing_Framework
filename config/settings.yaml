@@ -1,0 +1,13 @@
+# 若依管理系统 - 接口自动化测试配置文件
+env:
+  base_url: "http://localhost"
+  username: "admin"
+  password: "admin123"
+
+api:
+  timeout: 30
+  verify_ssl: false
+
+log:
+  level: "INFO"
+  file: "logs/test.log"
