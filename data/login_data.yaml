@@ -1,0 +1,157 @@
+# 若依管理系统 - 登录接口测试数据
+
+login_success:
+  description: "正常登录 - 正确的用户名和密码"
+  marker: smoke   # 冒烟
+  data:
+    username: "admin"
+    password: "admin123"
+    rememberMe: false
+  expected:
+    code: 0
+
+login_success_rememberMe_true:
+  description: "正常登录 - rememberMe功能已开启"
+  marker: smoke   # 冒烟
+  data:
+    username: "admin"
+    password: "admin123"
+    rememberMe: true
+  expected:
+    code: 0
+
+login_wrong_username:
+  description: "用户名错误登录"
+  marker: login
+  data:
+    username: "wrong_username"
+    password: "admin123"
+    rememberMe: false
+  expected:
+    code: 500
+
+login_wrong_password:
+  description: "密码错误登录"
+  marker: login
+  data:
+    username: "admin"
+    password: "wrong_password"
+    rememberMe: false
+  expected:
+    code: 500
+
+login_empty_username:
+  description: "用户名为空登录"
+  marker: login
+  data:
+    username: ""
+    password: "admin123"
+    rememberMe: false
+  expected:
+    code: 500
+
+login_empty_password:
+  description: "密码为空登录"
+  marker: login
+  data:
+    username: "admin"
+    password: ""
+    rememberMe: false
+  expected:
+    code: 500
+
+login_No_transmission_username:
+  description: "不传username参数"
+  marker: login
+  data:
+    password: "admin123"
+    rememberMe: false
+  expected:
+    code: 500
+
+login_No_transmission_password:
+  description: "不传password参数"
+  marker: login
+  data:
+    username: "admin"
+    rememberMe: false
+  expected:
+    code: 500
+
+
+login_No_transmission_rememberMe:
+  description: "不传rememberMe参数"
+  marker: login
+  data:
+    username: "admin"
+    password: "admin123"
+  expected:
+    code: 500
+
+login_empty_username_and_password:
+  description: "密码为空登录"
+  marker: login
+  data:
+    rememberMe: false
+  expected:
+    code: 500
+
+login_username_case_sensitive.:
+  description: "用户名大小写敏感"
+  marker: login
+  data:
+    username: "Admin"
+    password: "admin123"
+    rememberMe: false
+  expected:
+    code: 500
+
+login_password_contains_spaces:
+  description: "用户名大小写敏感"
+  marker: login
+  data:
+    username: "admin"
+    password: "admin  123"
+    rememberMe: false
+  expected:
+    code: 500
+
+login_username_contains_SQL:
+  description: "用户名含SQL注入语句"
+  marker: login
+  data:
+    username: "admin' OR '1'='1"
+    password: "admin123"
+    rememberMe: false
+  expected:
+    code: 500
+
+login_password_contains_SQL:
+  description: "密码含SQL注入语句"
+  marker: login
+  data:
+    username: "admin"
+    password: "' OR 1=1"
+    rememberMe: false
+  expected:
+    code: 500
+
+login_username_contains_XSS:
+  description: "用户名含XSS脚本"
+  marker: login
+  data:
+    username: "<script>alert(1)</script>"
+    password: "admin123"
+    rememberMe: false
+  expected:
+    code: 500
+
+login_password_contains_XSS:
+  description: "密码含XSS脚本"
+  marker: login
+  data:
+    username: "admin"
+    password: "<img src=x onerror=alert(1)>"
+    rememberMe: false
+  expected:
+    code: 500

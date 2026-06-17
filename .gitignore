@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# 测试报告
+reports/
+allure-results/
+*.html
+
+# 日志
+logs/
+*.log
+
+# IDE
+.idea/
+
+# 虚拟环境
+venv/
+.env
+
+# 临时文件
+*.tmp
+.DS_Store
