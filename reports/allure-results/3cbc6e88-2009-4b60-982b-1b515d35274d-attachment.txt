@@ -1,0 +1,2 @@
+[32mINFO    [0m api_test:api_client.py:63 --> POST http://localhost/login
+[32mINFO    [0m api_test:api_client.py:68 <-- 200 POST http://localhost/login

@@ -1,0 +1,81 @@
+"Status","Start Time","Stop Time","Duration in ms","Parent Suite","Suite","Sub Suite","Test Class","Test Method","Name","Description"
+"failed","Wed Jun 17 13:54:21 CST 2026","Wed Jun 17 13:54:21 CST 2026","13","testcases","test_login","TestLoginParametrize","","","用户名大小写敏感","
+        数据驱动：根据 YAML 数据自动展开为多条用例
+        - case_id: 场景标识，如 ""login_success""
+        - case:    场景数据，如 {""description"":..., ""data"":{...}, ""expected"":{...}}
+        "
+"passed","Wed Jun 17 13:54:21 CST 2026","Wed Jun 17 13:54:21 CST 2026","23","testcases","test_login","TestLoginParametrize","","","正常登录 - 正确的用户名和密码","
+        数据驱动：根据 YAML 数据自动展开为多条用例
+        - case_id: 场景标识，如 ""login_success""
+        - case:    场景数据，如 {""description"":..., ""data"":{...}, ""expected"":{...}}
+        "
+"passed","Wed Jun 17 13:54:21 CST 2026","Wed Jun 17 13:54:21 CST 2026","10","testcases","test_login","TestLoginParametrize","","","密码错误登录","
+        数据驱动：根据 YAML 数据自动展开为多条用例
+        - case_id: 场景标识，如 ""login_success""
+        - case:    场景数据，如 {""description"":..., ""data"":{...}, ""expected"":{...}}
+        "
+"passed","Wed Jun 17 13:54:21 CST 2026","Wed Jun 17 13:54:21 CST 2026","9","testcases","test_login","TestLoginParametrize","","","用户名错误登录","
+        数据驱动：根据 YAML 数据自动展开为多条用例
+        - case_id: 场景标识，如 ""login_success""
+        - case:    场景数据，如 {""description"":..., ""data"":{...}, ""expected"":{...}}
+        "
+"passed","Wed Jun 17 13:54:21 CST 2026","Wed Jun 17 13:54:21 CST 2026","4","testcases","test_login","TestLoginParametrize","","","不传rememberMe参数","
+        数据驱动：根据 YAML 数据自动展开为多条用例
+        - case_id: 场景标识，如 ""login_success""
+        - case:    场景数据，如 {""description"":..., ""data"":{...}, ""expected"":{...}}
+        "
+"passed","Wed Jun 17 13:54:21 CST 2026","Wed Jun 17 13:54:21 CST 2026","12","testcases","test_login","TestLoginParametrize","","","密码含SQL注入语句","
+        数据驱动：根据 YAML 数据自动展开为多条用例
+        - case_id: 场景标识，如 ""login_success""
+        - case:    场景数据，如 {""description"":..., ""data"":{...}, ""expected"":{...}}
+        "
+"passed","Wed Jun 17 13:54:21 CST 2026","Wed Jun 17 13:54:21 CST 2026","4","testcases","test_login","TestLoginParametrize","","","不传password参数","
+        数据驱动：根据 YAML 数据自动展开为多条用例
+        - case_id: 场景标识，如 ""login_success""
+        - case:    场景数据，如 {""description"":..., ""data"":{...}, ""expected"":{...}}
+        "
+"passed","Wed Jun 17 13:54:21 CST 2026","Wed Jun 17 13:54:21 CST 2026","5","testcases","test_login","TestLoginParametrize","","","用户名含XSS脚本","
+        数据驱动：根据 YAML 数据自动展开为多条用例
+        - case_id: 场景标识，如 ""login_success""
+        - case:    场景数据，如 {""description"":..., ""data"":{...}, ""expected"":{...}}
+        "
+"passed","Wed Jun 17 13:54:21 CST 2026","Wed Jun 17 13:54:21 CST 2026","5","testcases","test_login","TestLoginParametrize","","","密码含XSS脚本","
+        数据驱动：根据 YAML 数据自动展开为多条用例
+        - case_id: 场景标识，如 ""login_success""
+        - case:    场景数据，如 {""description"":..., ""data"":{...}, ""expected"":{...}}
+        "
+"passed","Wed Jun 17 13:54:21 CST 2026","Wed Jun 17 13:54:21 CST 2026","16","testcases","test_login","TestLoginParametrize","","","正常登录 - rememberMe功能已开启","
+        数据驱动：根据 YAML 数据自动展开为多条用例
+        - case_id: 场景标识，如 ""login_success""
+        - case:    场景数据，如 {""description"":..., ""data"":{...}, ""expected"":{...}}
+        "
+"passed","Wed Jun 17 13:54:21 CST 2026","Wed Jun 17 13:54:21 CST 2026","4","testcases","test_login","TestLoginParametrize","","","用户名为空登录","
+        数据驱动：根据 YAML 数据自动展开为多条用例
+        - case_id: 场景标识，如 ""login_success""
+        - case:    场景数据，如 {""description"":..., ""data"":{...}, ""expected"":{...}}
+        "
+"passed","Wed Jun 17 13:54:21 CST 2026","Wed Jun 17 13:54:21 CST 2026","6","testcases","test_login","TestLoginParametrize","","","不传username参数","
+        数据驱动：根据 YAML 数据自动展开为多条用例
+        - case_id: 场景标识，如 ""login_success""
+        - case:    场景数据，如 {""description"":..., ""data"":{...}, ""expected"":{...}}
+        "
+"passed","Wed Jun 17 13:54:21 CST 2026","Wed Jun 17 13:54:21 CST 2026","6","testcases","test_login","TestLoginParametrize","","","密码为空登录","
+        数据驱动：根据 YAML 数据自动展开为多条用例
+        - case_id: 场景标识，如 ""login_success""
+        - case:    场景数据，如 {""description"":..., ""data"":{...}, ""expected"":{...}}
+        "
+"passed","Wed Jun 17 13:54:21 CST 2026","Wed Jun 17 13:54:21 CST 2026","11","testcases","test_login","TestLoginParametrize","","","用户名大小写敏感","
+        数据驱动：根据 YAML 数据自动展开为多条用例
+        - case_id: 场景标识，如 ""login_success""
+        - case:    场景数据，如 {""description"":..., ""data"":{...}, ""expected"":{...}}
+        "
+"passed","Wed Jun 17 13:54:21 CST 2026","Wed Jun 17 13:54:21 CST 2026","10","testcases","test_login","TestLoginParametrize","","","用户名含SQL注入语句","
+        数据驱动：根据 YAML 数据自动展开为多条用例
+        - case_id: 场景标识，如 ""login_success""
+        - case:    场景数据，如 {""description"":..., ""data"":{...}, ""expected"":{...}}
+        "
+"passed","Wed Jun 17 13:54:21 CST 2026","Wed Jun 17 13:54:21 CST 2026","4","testcases","test_login","TestLoginParametrize","","","密码为空登录","
+        数据驱动：根据 YAML 数据自动展开为多条用例
+        - case_id: 场景标识，如 ""login_success""
+        - case:    场景数据，如 {""description"":..., ""data"":{...}, ""expected"":{...}}
+        "
