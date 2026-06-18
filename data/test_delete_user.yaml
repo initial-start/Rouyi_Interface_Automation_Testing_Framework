@@ -1,0 +1,188 @@
+# ============================================================
+# 用户管理 - 删除用户 (DELETE /test/user/{userId})
+# 注意: /test/user/* 走内存数据，只能删 API 内存中存在的 ID
+# 响应: {"code": 0, "msg": "操作成功", "data": ""}
+# ============================================================
+
+# ==================== 正向功能 ====================
+
+delete_user_success:
+  description: "删除API内存中的用户-userId=1"
+  marker: smoke
+  auth: login
+  method: DELETE
+  path: /test/user/2
+  data: {}
+  expected:
+    code: 0
+
+# ==================== userId 异常 ====================
+
+delete_user_not_exist:
+  description: "删除不存在的userId-999999"
+  marker: user
+  auth: login
+  method: DELETE
+  path: /test/user/999999
+  data: {}
+  expected:
+    code: 500
+
+delete_user_negative_id:
+  description: "路径传入负数userId--1"
+  marker: user
+  auth: login
+  method: DELETE
+  path: /test/user/-1
+  data: {}
+  expected:
+    code: 500
+
+delete_user_id_zero:
+  description: "userId传0"
+  marker: user
+  auth: login
+  method: DELETE
+  path: /test/user/0
+  data: {}
+  expected:
+    code: 500
+
+delete_user_id_string:
+  description: "userId传入字母字符串-abc"
+  marker: user
+  auth: login
+  method: DELETE
+  path: /test/user/abc
+  data: {}
+  expected:
+    code: 500
+
+delete_user_id_overflow:
+  description: "userId传入超大数值-超出int32范围"
+  marker: user
+  auth: login
+  method: DELETE
+  path: /test/user/99999999999999999999
+  data: {}
+  expected:
+    code: 500
+
+# ==================== 鉴权用例 ====================
+
+delete_user_no_cookie:
+  description: "未登录不带Cookie调用删除接口-被拦截"
+  marker: user
+  auth: none
+  method: DELETE
+  path: /test/user/2
+  data: {}
+  expected:
+    status_code: 302
+
+delete_user_fake_cookie:
+  description: "伪造JSESSIONID发起删除-被拦截"
+  marker: user
+  auth: fake_cookie
+  method: DELETE
+  path: /test/user/2
+  data: {}
+  expected:
+    status_code: 302
+
+delete_user_expired_cookie:
+  description: "过期JSESSIONID发起删除-被拦截"
+  marker: user
+  auth: expired_cookie
+  method: DELETE
+  path: /test/user/2
+  data: {}
+  expected:
+    status_code: 302
+
+delete_user_low_privilege:
+  description: "低权限账号删除管理员账号-应被拒绝"
+  marker: user
+  auth: low_privilege
+  method: DELETE
+  path: /test/user/2
+  data: {}
+  expected:
+    code: 500
+
+delete_user_admin_account:
+  description: "尝试删除超级管理员内置账号-userId=1"
+  marker: user
+  auth: login
+  method: DELETE
+  path: /test/user/1
+  data: {}
+  expected:
+    code: 500
+
+# ==================== 重复删除 ====================
+
+delete_user_already_deleted:
+  description: "重复删除同一个已删ID-第二次应返回失败"
+  marker: user
+  auth: login
+  method: DELETE
+  path: /test/user/999999
+  data: {}
+  expected:
+    code: 500
+
+# ==================== 异常请求方式 ====================
+
+delete_user_wrong_method_get:
+  description: "使用GET方式调用删除接口"
+  marker: user
+  auth: login
+  method: GET
+  path: /test/user/2
+  data: {}
+  expected:
+    code: 500
+
+delete_user_wrong_method_post:
+  description: "使用POST方式调用删除接口"
+  marker: user
+  auth: login
+  method: POST
+  path: /test/user/2
+  data: {}
+  expected:
+    code: 500
+
+delete_user_wrong_method_put:
+  description: "使用PUT方式调用删除接口"
+  marker: user
+  auth: login
+  method: PUT
+  path: /test/user/2
+  data: {}
+  expected:
+    code: 500
+
+# ==================== URL 异常 ====================
+
+delete_user_missing_path_id:
+  description: "URL缺失路径ID-访问/test/user"
+  marker: user
+  auth: login
+  method: DELETE
+  path: /test/user
+  data: {}
+  expected:
+    code: 500
+
+delete_user_extra_params:
+  description: "额外拼接URL查询参数-应忽略或报错"
+  marker: user
+  auth: login
+  method: DELETE
+  path: /test/user/2
+  data:
+    xxx: "111"
+  expected:
+    code: 0

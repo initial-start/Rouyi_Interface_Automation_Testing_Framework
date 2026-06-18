@@ -36,6 +36,14 @@ class Config:
         return self._config["env"]["password"]
 
     @property
+    def low_privilege_username(self):
+        return self._config["env"].get("low_privilege_username", "ry")
+
+    @property
+    def low_privilege_password(self):
+        return self._config["env"].get("low_privilege_password", "admin123")
+
+    @property
     def timeout(self):
         return self._config["api"]["timeout"]
 

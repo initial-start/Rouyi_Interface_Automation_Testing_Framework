@@ -155,3 +155,77 @@ login_password_contains_XSS:
     rememberMe: false
   expected:
     code: 500
+
+# ==================== 账号状态异常 ====================
+
+login_disabled_account:
+  description: "已被停用的账号登录-应被拒绝"
+  marker: login
+  data:
+    username: "user1"
+    password: "123456"
+    rememberMe: false
+  expected:
+    code: 500
+
+login_deleted_account:
+  description: "已被删除的账号登录-应被拒绝"
+  marker: login
+  data:
+    username: "user_del"
+    password: "123456"
+    rememberMe: false
+  expected:
+    code: 500
+
+# ==================== 会话并发控制【前置条件: maxSession=1】 ====================
+
+login_same_account_twice:
+  description: "同一账号重复登录-不允许多设备同时在线"
+  marker: login
+  auth: double_login
+  data:
+    username: "ry"
+    password: "admin123"
+    rememberMe: false
+  expected:
+    code: 500
+
+# ==================== 密码错误次数限制【前置条件: maxRetryCount=5】 ====================
+
+login_exceed_max_retry:
+  description: "连续输错密码超过限制次数-账号被锁定"
+  marker: login
+  auth: multi_retry
+  data:
+    username: "ry"
+    password: "wrong_password"
+    rememberMe: false
+  expected:
+    code: 500
+
+# ==================== 验证码校验【前置条件: captchaEnabled=true】 ====================
+
+#login_empty_captcha:
+#  description: "验证码为空-开启验证码时登录被拒绝"
+#  marker: login
+#  data:
+#    username: "admin"
+#    password: "admin123"
+#    code: ""
+#    uuid: ""
+#    rememberMe: false
+#  expected:
+#    code: 500
+#
+#login_wrong_captcha:
+#  description: "验证码错误-开启验证码时登录被拒绝"
+#  marker: login
+#  data:
+#    username: "admin"
+#    password: "admin123"
+#    code: "wrong_code"
+#    uuid: "test_uuid_123"
+#    rememberMe: false
+#  expected:
+#    code: 500

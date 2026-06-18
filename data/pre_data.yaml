@@ -1,0 +1,56 @@
+# ============================================================
+# 测试前置数据 - 预置10条用户
+# 表: sys_user (dept_id, login_name, user_name, user_type,
+#     email, phonenumber, sex, avatar, password, salt, status)
+# 用法: conftest.py 的 load_pre_data fixture 批量执行
+# ============================================================
+
+# --- 1. 正常用户-部门103-男 ---
+pre_user1:
+  sql_setup: "INSERT INTO sys_user (dept_id, login_name, user_name, user_type, email, phonenumber, sex, avatar, password, salt, status) VALUES (103, 'test_user1', '测试用户1', '00', 'test1@test.com', '13800000001', '0', '', 'admin123', 'abc111', '0')"
+  sql_teardown: "DELETE FROM sys_user WHERE login_name = 'test_user1'"
+
+# --- 2. 正常用户-部门100-女 ---
+pre_user2:
+  sql_setup: "INSERT INTO sys_user (dept_id, login_name, user_name, user_type, email, phonenumber, sex, avatar, password, salt, status) VALUES (100, 'test_user2', '测试用户2', '00', 'test2@test.com', '13800000002', '1', '', 'admin123', 'abc222', '0')"
+  sql_teardown: "DELETE FROM sys_user WHERE login_name = 'test_user2'"
+
+# --- 3. 已停用账号(status=1) ---
+pre_user3:
+  sql_setup: "INSERT INTO sys_user (dept_id, login_name, user_name, user_type, email, phonenumber, sex, avatar, password, salt, status) VALUES (100, 'test_disabled', '停用账号', '00', 'disabled@test.com', '13800000003', '0', '', 'admin123', 'abc333', '1')"
+  sql_teardown: "DELETE FROM sys_user WHERE login_name = 'test_disabled'"
+
+# --- 4. 用户名为空字符串 ---
+pre_user4:
+  sql_setup: "INSERT INTO sys_user (dept_id, login_name, user_name, user_type, email, phonenumber, sex, avatar, password, salt, status) VALUES (103, 'test_empty_name', '', '00', 'empty@test.com', '13800000004', '0', '', 'admin123', 'abc444', '0')"
+  sql_teardown: "DELETE FROM sys_user WHERE login_name = 'test_empty_name'"
+
+# --- 5. 超长用户名 ---
+pre_user5:
+  sql_setup: "INSERT INTO sys_user (dept_id, login_name, user_name, user_type, email, phonenumber, sex, avatar, password, salt, status) VALUES (103, 'test_long_name_abc', '超长用户名测试ABCDEF', '00', 'long@test.com', '13800000005', '0', '', 'admin123', 'abc555', '0')"
+  sql_teardown: "DELETE FROM sys_user WHERE login_name = 'test_long_name_abc'"
+
+# --- 6. 特殊字符用户名 ---
+pre_user6:
+  sql_setup: "INSERT INTO sys_user (dept_id, login_name, user_name, user_type, email, phonenumber, sex, avatar, password, salt, status) VALUES (103, 'test_special', '特殊@#$%字符', '00', 'special@test.com', '13800000006', '0', '', 'admin123', 'abc666', '0')"
+  sql_teardown: "DELETE FROM sys_user WHERE login_name = 'test_special'"
+
+# --- 7. 10位手机号 ---
+pre_user7:
+  sql_setup: "INSERT INTO sys_user (dept_id, login_name, user_name, user_type, email, phonenumber, sex, avatar, password, salt, status) VALUES (103, 'test_short_mobile', '短号用户', '00', 'short@test.com', '1234567890', '0', '', 'admin123', 'abc777', '0')"
+  sql_teardown: "DELETE FROM sys_user WHERE login_name = 'test_short_mobile'"
+
+# --- 8. 无邮箱 ---
+pre_user8:
+  sql_setup: "INSERT INTO sys_user (dept_id, login_name, user_name, user_type, email, phonenumber, sex, avatar, password, salt, status) VALUES (103, 'test_no_email', '无邮箱', '00', '', '13800000008', '0', '', 'admin123', 'abc888', '0')"
+  sql_teardown: "DELETE FROM sys_user WHERE login_name = 'test_no_email'"
+
+# --- 9. 全数字用户 ---
+pre_user9:
+  sql_setup: "INSERT INTO sys_user (dept_id, login_name, user_name, user_type, email, phonenumber, sex, avatar, password, salt, status) VALUES (103, '12345678', '数字账号', '00', 'num@test.com', '13800000009', '1', '', 'admin123', 'abc999', '0')"
+  sql_teardown: "DELETE FROM sys_user WHERE login_name = '12345678'"
+
+# --- 10. 仿管理员-测试唯一性 ---
+pre_user10:
+  sql_setup: "INSERT INTO sys_user (dept_id, login_name, user_name, user_type, email, phonenumber, sex, avatar, password, salt, status) VALUES (100, 'admin_copy', '仿管理员', '00', 'admin2@test.com', '13800000010', '0', '', 'admin123', 'abc000', '0')"
+  sql_teardown: "DELETE FROM sys_user WHERE login_name = 'admin_copy'"

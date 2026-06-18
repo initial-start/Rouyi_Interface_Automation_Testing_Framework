@@ -1,0 +1,173 @@
+# ============================================================
+# 用户管理 - 获取用户列表 (GET /test/user/list)
+# 响应: {"code": 0, "data": [...], "msg": "操作成功"}
+# 用户对象: userId, username, password, mobile
+# ============================================================
+
+# ==================== 正向功能用例 ====================
+
+get_user_list:
+  description: "正常获取全部用户列表"
+  marker: smoke
+  auth: login
+  method: GET
+  path: /test/user/list
+  data: {}
+  expected:
+    code: 0
+    data_is_list: true
+    has_data: true
+
+# ==================== 权限鉴权用例 ====================
+
+get_user_list_no_cookie:
+  description: "未携带Cookie访问-被重定向到登录页"
+  marker: user
+  auth: none
+  method: GET
+  path: /test/user/list
+  data: {}
+  expected:
+    status_code: 302
+
+get_user_list_fake_cookie:
+  description: "伪造无效Cookie访问-被重定向到登录页"
+  marker: user
+  auth: fake_cookie
+  method: GET
+  path: /test/user/list
+  data: {}
+  expected:
+    status_code: 302
+
+get_user_list_expired_cookie:
+  description: "使用过期Cookie访问-被重定向到登录页"
+  marker: user
+  auth: expired_cookie
+  method: GET
+  path: /test/user/list
+  data: {}
+  expected:
+    status_code: 302
+
+get_user_list_low_privilege:
+  description: "低权限账号可查看全部用户-未做权限隔离（缺陷）"
+  marker: user
+  auth: low_privilege
+  method: GET
+  path: /test/user/list
+  
+  data: {}
+  expected:
+    code: 0
+
+# ==================== 数据完整性校验 ====================
+
+get_user_list_check_required_fields:
+  description: "校验返回字段无缺失"
+  marker: user
+  auth: login
+  method: GET
+  path: /test/user/list
+  data: {}
+  expected:
+    code: 0
+    required_fields: ["userId", "username", "password", "mobile"]
+
+get_user_list_check_no_extra_fields:
+  description: "校验不存在多余冗余字段"
+  marker: user
+  auth: login
+  method: GET
+  path: /test/user/list
+  data: {}
+  expected:
+    code: 0
+    exact_fields: ["userId", "username", "password", "mobile"]
+
+get_user_list_unique_userId:
+  description: "校验userId全局唯一性"
+  marker: user
+  auth: login
+  method: GET
+  path: /test/user/list
+  data: {}
+  expected:
+    code: 0
+    unique_field: "userId"
+
+get_user_list_field_types:
+  description: "字段类型正确性校验"
+  marker: user
+  auth: login
+  method: GET
+  path: /test/user/list
+  data: {}
+  expected:
+    code: 0
+    field_types:
+      userId: int
+      username: str
+      password: str
+      mobile: str
+
+# ==================== 边界场景 ====================
+
+get_user_list_empty:
+  description: "列表为空场景-当前环境有数据（依赖数据清理）"
+  marker: user
+  auth: login
+  method: GET
+  path: /test/user/list
+  data: {}
+  expected:
+    code: 0
+    data_is_list: true
+
+# ==================== 异常请求方式 ====================
+
+get_user_list_wrong_method_post:
+  description: "错误请求方式-用POST调用查询接口"
+  marker: user
+  auth: login
+  method: POST
+  path: /test/user/list
+  data: {}
+  expected:
+    code: 500
+
+get_user_list_wrong_method_put:
+  description: "错误请求方式-用PUT调用查询接口"
+  marker: user
+  auth: login
+  method: PUT
+  path: /test/user/list
+  data: {}
+  expected:
+    code: 500
+
+get_user_list_wrong_method_delete:
+  description: "错误请求方式-用DELETE调用查询接口"
+  marker: user
+  auth: login
+  method: DELETE
+  path: /test/user/list
+  data: {}
+  expected:
+    code: 500
+
+# ==================== 参数异常 ====================
+
+get_user_list_extra_params:
+  description: "额外乱传无用URL参数访问-不影响正常返回"
+  marker: user
+  auth: login
+  method: GET
+  path: /test/user/list
+  data:
+    abc: "123"
+    foo: "bar"
+    random: "xyz"
+  expected:
+    code: 0
+    data_is_list: true

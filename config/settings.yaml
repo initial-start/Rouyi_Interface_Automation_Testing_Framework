@@ -3,6 +3,9 @@ env:
   base_url: "http://localhost"
   username: "admin"
   password: "admin123"
+  # 低权限测试账号
+  low_privilege_username: "ry"
+  low_privilege_password: "admin123"
 
 api:
   timeout: 30
@@ -11,3 +14,15 @@ api:
 log:
   level: "INFO"
   file: "logs/test.log"
+
+database:
+  base_url: http://localhost:3306
+  timeout: 10
+  verify_ssl: false
+  # 数据库配置
+  host: localhost
+  port: 3306
+  user: root
+  password: "123456"
+  database: ry
+  charset: "utf8mb4"

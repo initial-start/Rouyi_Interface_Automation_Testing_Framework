@@ -1,0 +1,184 @@
+# ============================================================
+# 用户管理 - 获取用户详细信息 (GET /test/user/{userId})
+# 响应: {"code": 0, "data": {userId, username, password, mobile}, "msg": "操作成功"}
+# ============================================================
+
+# ==================== 正向功能 ====================
+
+query_user_by_id:
+  description: "根据userId获取用户详细信息"
+  marker: smoke
+  auth: login
+  method: GET
+  path: /test/user/5
+  data: {}
+  expected:
+    code: 0
+    required_fields: ["userId", "username", "password", "mobile"]
+
+# ==================== userId 异常 ====================
+
+query_user_not_exist:
+  description: "查询不存在的userId-99999"
+  marker: user
+  auth: login
+  method: GET
+  path: /test/user/99999
+  data: {}
+  expected:
+    code: 500
+
+query_user_negative_id:
+  description: "userId传负数-1"
+  marker: user
+  auth: login
+  method: GET
+  path: /test/user/-1
+  data: {}
+  expected:
+    code: 500
+
+query_user_id_zero:
+  description: "userId传0"
+  marker: user
+  auth: login
+  method: GET
+  path: /test/user/0
+  data: {}
+  expected:
+    code: 500
+
+query_user_id_overflow:
+  description: "userId传超大极值数字-超出int32范围"
+  marker: user
+  auth: login
+  method: GET
+  path: /test/user/99999999999999999999
+  data: {}
+  expected:
+    code: 500
+
+query_user_id_string:
+  description: "userId传入字符串字母-abc"
+  marker: user
+  auth: login
+  method: GET
+  path: /test/user/abc
+  data: {}
+  expected:
+    code: 500
+
+# ==================== 鉴权用例 ====================
+
+query_user_no_cookie:
+  description: "未登录不带Cookie访问详情接口-被拦截"
+  marker: user
+  auth: none
+  method: GET
+  path: /test/user/5
+  data: {}
+  expected:
+    status_code: 302
+
+query_user_fake_cookie:
+  description: "伪造JSESSIONID访问详情接口-被拦截"
+  marker: user
+  auth: fake_cookie
+  method: GET
+  path: /test/user/5
+  data: {}
+  expected:
+    status_code: 302
+
+query_user_expired_cookie:
+  description: "过期JSESSIONID访问详情接口-被拦截"
+  marker: user
+  auth: expired_cookie
+  method: GET
+  path: /test/user/5
+  data: {}
+  expected:
+    status_code: 302
+
+query_user_low_privilege:
+  description: "低权限账号查询管理员用户-未做权限隔离（缺陷）"
+  marker: user
+  auth: low_privilege
+  method: GET
+  path: /test/user/4
+  data: {}
+  expected:
+    code: 0
+
+# ==================== 异常请求方式 ====================
+
+query_user_wrong_method_post:
+  description: "使用POST方式调用详情接口"
+  marker: user
+  auth: login
+  method: POST
+  path: /test/user/4
+  data: {}
+  expected:
+    code: 500
+
+query_user_wrong_method_put:
+  description: "使用PUT方式调用详情接口"
+  marker: user
+  auth: login
+  method: PUT
+  path: /test/user/5
+  data: {}
+  expected:
+    code: 500
+
+query_user_wrong_method_delete:
+  description: "使用DELETE方式调用详情接口"
+  marker: user
+  auth: login
+  method: DELETE
+  path: /test/user/5
+  data: {}
+  expected:
+    code: 500
+
+# ==================== URL 异常 ====================
+
+query_user_missing_path_param:
+  description: "URL缺失路径参数只传/test/user"
+  marker: user
+  auth: login
+  method: GET
+  path: /test/user
+  data: {}
+  expected:
+    code: 500
+
+query_user_extra_params:
+  description: "额外拼接多余URL查询参数-不影响正常返回"
+  marker: user
+  auth: login
+  method: GET
+  path: /test/user/5
+  data:
+    xxx: "123"
+    foo: "bar"
+  expected:
+    code: 0
+
+# ==================== 数据校验 ====================
+
+query_user_check_field_types:
+  description: "校验返回字段数据类型正确性"
+  marker: user
+  auth: login
+  method: GET
+  path: /test/user/5
+  data: {}
+  expected:
+    code: 0
+    field_types:
+      userId: int
+      username: str
+      password: str
+      mobile: str

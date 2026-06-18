@@ -1,0 +1,283 @@
+# ============================================================
+# 用户管理 - 新增用户 (POST /test/user/save)
+# 请求: {"userId": 0, "username": "string", "password": "string", "mobile": "string"}
+# 响应: {"code": 0, "msg": "string", "data": "string"}
+# ============================================================
+
+# ==================== 正向功能 ====================
+
+add_user_success:
+  description: "新增用户-完整正确数据-接口要求userId不能为空（缺陷）"
+  marker: smoke
+  auth: login
+  method: POST
+  path: /test/user/save
+  content_type: json
+  data:
+    userId: 5
+    username: "user5"
+    password: "123456"
+    mobile: "13800001111"
+  expected:
+    code: 500
+
+# ==================== 必填字段校验 ====================
+
+add_user_empty_username:
+  description: "新增用户-用户名为空"
+  marker: user
+  auth: login
+  method: POST
+  path: /test/user/save
+  content_type: json
+  data:
+    username: ""
+    password: "Test@123456"
+    mobile: "13800002222"
+  expected:
+    code: 500
+
+add_user_empty_password:
+  description: "新增用户-密码为空"
+  marker: user
+  auth: login
+  method: POST
+  path: /test/user/save
+  content_type: json
+  data:
+    username: "test_no_pwd"
+    password: ""
+    mobile: "13800003333"
+  expected:
+    code: 500
+
+add_user_empty_mobile:
+  description: "新增用户-手机号为空"
+  marker: user
+  auth: login
+  method: POST
+  path: /test/user/save
+  content_type: json
+  data:
+    username: "test_no_mobile"
+    password: "Test@123456"
+    mobile: ""
+  expected:
+    code: 500
+
+# ==================== 唯一性校验 ====================
+
+add_user_duplicate_username:
+  description: "新增用户-用户名已存在（DB自动造数+自动清数）"
+  marker: user
+  auth: login
+  method: POST
+  path: /test/user/save
+  content_type: json
+  sql_setup: "INSERT INTO sys_user (user_name, login_name, password, phonenumber, status, del_flag) VALUES ('dup_test_user', 'dup_test_user', 'admin123', '13800009999', '0', '0')"
+  sql_teardown: "DELETE FROM sys_user WHERE user_name = 'dup_test_user'"
+  data:
+    username: "dup_test_user"
+    password: "Test@123456"
+    mobile: "13800004444"
+  expected:
+    code: 500
+
+add_user_duplicate_mobile:
+  description: "新增用户-手机号已存在"
+  marker: user
+  auth: login
+  method: POST
+  path: /test/user/save
+  content_type: json
+  data:
+    username: "test_dup_mobile"
+    password: "Test@123456"
+    mobile: "13800001111"
+  expected:
+    code: 500
+
+# ==================== 鉴权用例 ====================
+
+add_user_no_cookie:
+  description: "新增用户-不携带Cookie被拦截"
+  marker: user
+  auth: none
+  method: POST
+  path: /test/user/save
+  content_type: json
+  data:
+    username: "test_no_auth"
+    password: "Test@123456"
+    mobile: "13800005555"
+  expected:
+    status_code: 302
+
+# ==================== 字段格式校验 ====================
+
+add_user_username_too_long:
+  description: "用户名超长-超过50字符"
+  marker: user
+  auth: login
+  method: POST
+  path: /test/user/save
+  content_type: json
+  data:
+    username: "a123456789b123456789c123456789d123456789e123456789_extra_long"
+    password: "Test@123456"
+    mobile: "13800006666"
+  expected:
+    code: 500
+
+add_user_username_special_chars:
+  description: "用户名含特殊符号"
+  marker: user
+  auth: login
+  method: POST
+  path: /test/user/save
+  content_type: json
+  data:
+    username: "test@#$%^&*()"
+    password: "Test@123456"
+    mobile: "13800007777"
+  expected:
+    code: 500
+
+add_user_mobile_10_digits:
+  description: "手机号格式错误-只有10位"
+  marker: user
+  auth: login
+  method: POST
+  path: /test/user/save
+  content_type: json
+  data:
+    username: "test_mobile_10"
+    password: "Test@123456"
+    mobile: "1380000111"
+  expected:
+    code: 500
+
+add_user_mobile_with_letters:
+  description: "手机号格式错误-包含字母"
+  marker: user
+  auth: login
+  method: POST
+  path: /test/user/save
+  content_type: json
+  data:
+    username: "test_mobile_abc"
+    password: "Test@123456"
+    mobile: "138abcd1234"
+  expected:
+    code: 500
+
+add_user_mobile_garbled:
+  description: "手机号格式错误-乱码字符"
+  marker: user
+  auth: login
+  method: POST
+  path: /test/user/save
+  content_type: json
+  data:
+    username: "test_mobile_garbled"
+    password: "Test@123456"
+    mobile: "!@#$%^&*()_+"
+  expected:
+    code: 500
+
+# ==================== 手传非0 userId ====================
+
+add_user_with_nonzero_userId:
+  description: "手动传入非0的userId-应被接受或提示ID已存在"
+  marker: user
+  auth: login
+  method: POST
+  path: /test/user/save
+  content_type: json
+  data:
+    userId: 999
+    username: "test_userId_999"
+    password: "Test@123456"
+    mobile: "13800008888"
+  expected:
+    code: 500
+
+# ==================== 鉴权用例 ====================
+
+add_user_fake_cookie:
+  description: "伪造无效Cookie调用新增接口-被拦截"
+  marker: user
+  auth: fake_cookie
+  method: POST
+  path: /test/user/save
+  content_type: json
+  data:
+    username: "test_fake_cookie"
+    password: "Test@123456"
+    mobile: "13800009999"
+  expected:
+    status_code: 302
+
+add_user_expired_cookie:
+  description: "使用过期Cookie调用新增接口-被拦截"
+  marker: user
+  auth: expired_cookie
+  method: POST
+  path: /test/user/save
+  content_type: json
+  data:
+    username: "test_expired_cookie"
+    password: "Test@123456"
+    mobile: "13800010000"
+  expected:
+    status_code: 302
+
+add_user_low_privilege:
+  description: "低权限账号越权新增用户-应被拒绝"
+  marker: user
+  auth: low_privilege
+  method: POST
+  path: /test/user/save
+  content_type: json
+  data:
+    username: "test_low_priv"
+    password: "Test@123456"
+    mobile: "13800011111"
+  expected:
+    code: 500
+
+# ==================== 非法 JSON 格式 ====================
+
+add_user_invalid_json_missing_bracket:
+  description: "user传入非法JSON格式-缺少闭合括号"
+  marker: user
+  auth: login
+  method: POST
+  path: /test/user/save
+  content_type: raw_json
+  data: '{"username": "test_bad_json", "password": "Test@123456"'
+  expected:
+    code: 500
+
+add_user_invalid_json_bad_quotes:
+  description: "user传入非法JSON格式-引号混乱"
+  marker: user
+  auth: login
+  method: POST
+  path: /test/user/save
+  content_type: raw_json
+  data: '{username: "test_messy", password: "Test@123456", mobile: 13800012222}'
+  expected:
+    code: 500
+
+# ==================== 异常请求方式 ====================
+
+add_user_wrong_method_get:
+  description: "错误请求方式-用GET调用新增接口"
+  marker: user
+  auth: login
+  method: GET
+  path: /test/user/save
+  data: {}
+  expected:
+    code: 500

@@ -8,36 +8,15 @@ from core.logger import log
 
 
 class ApiClient:
-    """原：HTTP 客户端封装，自动注入 token
-    现在：HTTP 客户端封装，Session + Cookie 认证"""
+    """HTTP 客户端封装，Session + Cookie 认证"""
 
     def __init__(self, base_url: str = None):
         self.base_url = (base_url or config.base_url).rstrip("/")
         self.session = requests.Session()
         self.session.verify = config.verify_ssl
-        # self.token = None
 
     # ==================== 认证 ====================
 
-    # def login(self, username: str = None, password: str = None) -> dict:
-    #     """登录并自动存储 token"""
-    #     resp = self.post(
-    #         "/login",
-    #         json={
-    #             "username": username or config.username,
-    #             "password": password or config.password,
-    #             "rememberMe": False,
-    #         },
-    #     )
-    #     # 若依返回的 token 在 data.token 中
-    #     data = resp.json()
-    #     self.token = data.get("token")
-    #     if self.token:
-    #         self.session.headers["Authorization"] = f"Bearer {self.token}"
-    #         log.info(f"登录成功，token 已注入")
-    #     return data
-
-    # Session + Cookie 模式：登录用表单格式（若依 /login 不接受 JSON）
     def login(self, username=None, password=None) -> dict:
         resp = self.post(
             "/login",
