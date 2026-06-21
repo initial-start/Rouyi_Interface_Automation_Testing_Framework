@@ -10,6 +10,7 @@ import allure
 import pytest
 from utils.data_reader import load_yaml
 from utils.assert_utils import assert_that
+from api.login_api import LoginApi
 from core.api_client import ApiClient
 
 
@@ -57,12 +58,12 @@ class TestLoginParametrize:
             if auth == "double_login":
                 # 前置条件 maxSession=1：先登录成功，再用同一账号登录应被拒绝
                 with allure.step("第一次登录（成功）"):
-                    resp1 = client.post("/login", data=case["data"])
+                    resp1 = LoginApi.login(client,case["data"])
                     data1 = resp1.json()
                     assert data1.get("code") == 0, f"第一次登录应成功: {data1}"
                 with allure.step("第二次登录（应被拒绝）"):
                     client2 = ApiClient()
-                    resp = client2.post("/login", data=case["data"])
+                    resp = LoginApi.login(client2, case["data"])
 
             elif auth == "multi_retry":
                 # 前置条件 maxRetryCount=5：连续输错5次后，第6次+应返回锁定
@@ -70,14 +71,14 @@ class TestLoginParametrize:
                 with allure.step("连续输错密码超过限制次数"):
                     for i in range(6):
                         client_i = ApiClient()
-                        resp = client_i.post("/login", data=wrong_data)
+                        resp = LoginApi.login(client_i, wrong_data)
                         if i < 5:
                             allure.attach(f"第{i+1}次错误: {resp.json().get('msg','')}",
                                           f"retry_{i+1}", allure.attachment_type.TEXT)
                     # 第6次（循环结束后 resp 是最后一次的响应）
 
             else:
-                resp = client.post("/login", data=case["data"])
+                resp = LoginApi.login(client,case["data"])
 
         # ---- 断言：根据 expected.code 走不同逻辑 ----
         expected_code = case.get("expected", {}).get("code", 0)

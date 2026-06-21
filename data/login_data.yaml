@@ -1,231 +1,217 @@
-# 若依管理系统 - 登录接口测试数据
-
 login_success:
-  description: "正常登录 - 正确的用户名和密码"
-  marker: smoke   # 冒烟
+  description: 正常登录 - 正确的用户名和密码
+  marker: smoke
   data:
-    username: "admin"
-    password: "admin123"
+    username: admin
+    password: admin123
     rememberMe: false
   expected:
     code: 0
+    msg: 操作成功
+
 
 login_success_rememberMe_true:
-  description: "正常登录 - rememberMe功能已开启"
-  marker: smoke   # 冒烟
+  description: 正常登录 - rememberMe功能已开启
+  marker: smoke
   data:
-    username: "admin"
-    password: "admin123"
+    username: admin
+    password: admin123
     rememberMe: true
   expected:
     code: 0
+    msg: 操作成功
+
 
 login_wrong_username:
-  description: "用户名错误登录"
+  description: 用户名错误登录
   marker: login
   data:
-    username: "wrong_username"
-    password: "admin123"
+    username: wrong_username
+    password: admin123
     rememberMe: false
   expected:
     code: 500
+
 
 login_wrong_password:
-  description: "密码错误登录"
+  description: 密码错误登录
   marker: login
   data:
-    username: "admin"
-    password: "wrong_password"
+    username: admin
+    password: wrong_password
     rememberMe: false
   expected:
     code: 500
+
 
 login_empty_username:
-  description: "用户名为空登录"
+  description: 用户名为空登录
   marker: login
   data:
-    username: ""
-    password: "admin123"
+    username: ''
+    password: admin123
     rememberMe: false
   expected:
     code: 500
+
 
 login_empty_password:
-  description: "密码为空登录"
+  description: 密码为空登录
   marker: login
   data:
-    username: "admin"
-    password: ""
+    username: admin
+    password: ''
     rememberMe: false
   expected:
     code: 500
+
 
 login_No_transmission_username:
-  description: "不传username参数"
+  description: 不传username参数
   marker: login
   data:
-    password: "admin123"
+    password: admin123
     rememberMe: false
   expected:
     code: 500
 
+
 login_No_transmission_password:
-  description: "不传password参数"
+  description: 不传password参数
   marker: login
   data:
-    username: "admin"
+    username: admin
     rememberMe: false
   expected:
     code: 500
 
 
 login_No_transmission_rememberMe:
-  description: "不传rememberMe参数"
+  description: 不传rememberMe参数
   marker: login
   data:
-    username: "admin"
-    password: "admin123"
+    username: admin
+    password: admin123
   expected:
     code: 500
+
 
 login_empty_username_and_password:
-  description: "密码为空登录"
+  description: 密码为空登录
   marker: login
   data:
     rememberMe: false
   expected:
     code: 500
+
 
 login_username_case_sensitive.:
-  description: "用户名大小写敏感"
+  description: 用户名大小写敏感
   marker: login
   data:
-    username: "Admin"
-    password: "admin123"
+    username: Admin
+    password: admin123
     rememberMe: false
   expected:
     code: 500
+
 
 login_password_contains_spaces:
-  description: "用户名大小写敏感"
+  description: 用户名大小写敏感
   marker: login
   data:
-    username: "admin"
-    password: "admin  123"
+    username: admin
+    password: admin  123
     rememberMe: false
   expected:
     code: 500
+
 
 login_username_contains_SQL:
-  description: "用户名含SQL注入语句"
+  description: 用户名含SQL注入语句
   marker: login
   data:
-    username: "admin' OR '1'='1"
-    password: "admin123"
+    username: admin' OR '1'='1
+    password: admin123
     rememberMe: false
   expected:
     code: 500
+
 
 login_password_contains_SQL:
-  description: "密码含SQL注入语句"
+  description: 密码含SQL注入语句
   marker: login
   data:
-    username: "admin"
-    password: "' OR 1=1"
+    username: admin
+    password: ''' OR 1=1'
     rememberMe: false
   expected:
     code: 500
+
 
 login_username_contains_XSS:
-  description: "用户名含XSS脚本"
+  description: 用户名含XSS脚本
   marker: login
   data:
-    username: "<script>alert(1)</script>"
-    password: "admin123"
+    username: <script>alert(1)</script>
+    password: admin123
     rememberMe: false
   expected:
     code: 500
+
 
 login_password_contains_XSS:
-  description: "密码含XSS脚本"
+  description: 密码含XSS脚本
   marker: login
   data:
-    username: "admin"
-    password: "<img src=x onerror=alert(1)>"
+    username: admin
+    password: <img src=x onerror=alert(1)>
     rememberMe: false
   expected:
     code: 500
 
-# ==================== 账号状态异常 ====================
 
 login_disabled_account:
-  description: "已被停用的账号登录-应被拒绝"
+  description: 已被停用的账号登录-应被拒绝
   marker: login
   data:
-    username: "user1"
-    password: "123456"
+    username: user1
+    password: '123456'
     rememberMe: false
   expected:
     code: 500
+
 
 login_deleted_account:
-  description: "已被删除的账号登录-应被拒绝"
+  description: 已被删除的账号登录-应被拒绝
   marker: login
   data:
-    username: "user_del"
-    password: "123456"
+    username: user_del
+    password: '123456'
     rememberMe: false
   expected:
     code: 500
 
-# ==================== 会话并发控制【前置条件: maxSession=1】 ====================
 
 login_same_account_twice:
-  description: "同一账号重复登录-不允许多设备同时在线"
+  description: 同一账号重复登录-不允许多设备同时在线
   marker: login
   auth: double_login
   data:
-    username: "ry"
-    password: "admin123"
+    username: ry
+    password: admin123
     rememberMe: false
   expected:
     code: 500
 
-# ==================== 密码错误次数限制【前置条件: maxRetryCount=5】 ====================
 
 login_exceed_max_retry:
-  description: "连续输错密码超过限制次数-账号被锁定"
+  description: 连续输错密码超过限制次数-账号被锁定
   marker: login
   auth: multi_retry
   data:
-    username: "ry"
-    password: "wrong_password"
+    username: ry
+    password: wrong_password
     rememberMe: false
   expected:
     code: 500
-
-# ==================== 验证码校验【前置条件: captchaEnabled=true】 ====================
-
-#login_empty_captcha:
-#  description: "验证码为空-开启验证码时登录被拒绝"
-#  marker: login
-#  data:
-#    username: "admin"
-#    password: "admin123"
-#    code: ""
-#    uuid: ""
-#    rememberMe: false
-#  expected:
-#    code: 500
-#
-#login_wrong_captcha:
-#  description: "验证码错误-开启验证码时登录被拒绝"
-#  marker: login
-#  data:
-#    username: "admin"
-#    password: "admin123"
-#    code: "wrong_code"
-#    uuid: "test_uuid_123"
-#    rememberMe: false
-#  expected:
-#    code: 500

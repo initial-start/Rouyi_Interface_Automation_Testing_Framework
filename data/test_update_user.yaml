@@ -1,560 +1,521 @@
-# ============================================================
-# 用户管理 - 修改用户 (PUT /test/user/update)
-# 请求: {"userId": 2, "username": "user2", "password": "123456", "mobile": "13300000001"}
-# 响应: {"code": 0, "data": null, "msg": "操作成功"}
-# ============================================================
-
-# ==================== 正向功能 ====================
-
 update_user_success:
-  description: "修改用户信息-正常修改"
+  description: 修改用户信息-正常修改
   marker: smoke
   auth: login
-  method: PUT
-  path: /test/user/update
   content_type: json
   data:
     userId: 2
-    username: "user2"
-    password: "123456"
-    mobile: "13300000001"
+    username: user2
+    password: '123456'
+    mobile: '13300000001'
   expected:
     code: 0
+    msg: 操作成功
+
 
 update_user_partial_field:
-  description: "只修改单个字段-其余字段沿用原值"
+  description: 只修改单个字段-其余字段沿用原值
   marker: user
   auth: login
-  method: PUT
-  path: /test/user/update
   content_type: json
   data:
     userId: 2
-    mobile: "13300009999"
+    mobile: '13300009999'
   expected:
     code: 0
+    msg: 操作成功
 
-# ==================== userId 异常 ====================
 
 update_user_no_userId:
-  description: "不传userId-主键缺失"
+  description: 不传userId-主键缺失
   marker: user
   auth: login
-  method: PUT
-  path: /test/user/update
   content_type: json
   data:
-    username: "test_no_id"
-    password: "123456"
-    mobile: "13800000001"
+    username: test_no_id
+    password: '123456'
+    mobile: '13800000001'
   expected:
     code: 500
 
+
 update_user_userId_zero:
-  description: "userId传0-无效ID"
+  description: userId传0-无效ID
   marker: user
   auth: login
-  method: PUT
-  path: /test/user/update
   content_type: json
   data:
     userId: 0
-    username: "test_id_0"
-    password: "123456"
-    mobile: "13800000002"
+    username: test_id_0
+    password: '123456'
+    mobile: '13800000002'
   expected:
     code: 500
 
+
 update_user_userId_not_exist:
-  description: "userId不存在-修改失败"
+  description: userId不存在-修改失败
   marker: user
   auth: login
-  method: PUT
-  path: /test/user/update
   content_type: json
   data:
     userId: 99999
-    username: "test_not_exist"
-    password: "123456"
-    mobile: "13800000003"
+    username: test_not_exist
+    password: '123456'
+    mobile: '13800000003'
   expected:
     code: 500
 
-# ==================== 必填字段为空 ====================
 
 update_user_empty_username:
-  description: "username传空字符串-未校验（缺陷）"
+  description: username传空字符串-未校验（缺陷）
   marker: user
   auth: login
-  method: PUT
-  path: /test/user/update
   content_type: json
   data:
     userId: 2
-    username: ""
-    password: "123456"
-    mobile: "13800000004"
+    username: ''
+    password: '123456'
+    mobile: '13800000004'
   expected:
     code: 0
+    msg: 操作成功
+
 
 update_user_empty_password:
-  description: "password传空字符串-未校验（缺陷）"
+  description: password传空字符串-未校验（缺陷）
   marker: user
   auth: login
-  method: PUT
-  path: /test/user/update
   content_type: json
   data:
     userId: 2
-    username: "user2"
-    password: ""
-    mobile: "13800000005"
+    username: user2
+    password: ''
+    mobile: '13800000005'
   expected:
     code: 0
+    msg: 操作成功
+
 
 update_user_empty_mobile:
-  description: "mobile传空字符串-未校验（缺陷）"
+  description: mobile传空字符串-未校验（缺陷）
   marker: user
   auth: login
-  method: PUT
-  path: /test/user/update
   content_type: json
   data:
     userId: 2
-    username: "user2"
-    password: "123456"
-    mobile: ""
+    username: user2
+    password: '123456'
+    mobile: ''
   expected:
     code: 0
+    msg: 操作成功
 
-# ==================== 字段格式校验 ====================
 
 update_user_username_too_long:
-  description: "用户名超长-未校验（缺陷）"
+  description: 用户名超长-未校验（缺陷）
   marker: user
   auth: login
-  method: PUT
-  path: /test/user/update
   content_type: json
   data:
     userId: 2
-    username: "a123456789b123456789c123456789d123456789e123456789f123456789_extreme_long"
-    password: "123456"
-    mobile: "13800010001"
+    username: a123456789b123456789c123456789d123456789e123456789f123456789_extreme_long
+    password: '123456'
+    mobile: '13800010001'
   expected:
     code: 0
+    msg: 操作成功
+
 
 update_user_password_too_short:
-  description: "密码长度小于最小限制-未校验（缺陷）"
+  description: 密码长度小于最小限制-未校验（缺陷）
   marker: user
   auth: login
-  method: PUT
-  path: /test/user/update
   content_type: json
   data:
     userId: 2
-    username: "user2"
-    password: "12"
-    mobile: "13800010002"
+    username: user2
+    password: '12'
+    mobile: '13800010002'
   expected:
     code: 0
+    msg: 操作成功
+
 
 update_user_password_too_long:
-  description: "密码长度超出最大限制-未校验（缺陷）"
+  description: 密码长度超出最大限制-未校验（缺陷）
   marker: user
   auth: login
-  method: PUT
-  path: /test/user/update
   content_type: json
   data:
     userId: 2
-    username: "user2"
-    password: "a123456789b123456789c123456789d123456789e123456789f123456789"
-    mobile: "13800010003"
+    username: user2
+    password: a123456789b123456789c123456789d123456789e123456789f123456789
+    mobile: '13800010003'
   expected:
     code: 0
+    msg: 操作成功
+
 
 update_user_mobile_wrong_digits:
-  description: "手机号位数不对-未校验（缺陷）"
+  description: 手机号位数不对-未校验（缺陷）
   marker: user
   auth: login
-  method: PUT
-  path: /test/user/update
   content_type: json
   data:
     userId: 2
-    username: "user2"
-    password: "123456"
-    mobile: "1380001000"
+    username: user2
+    password: '123456'
+    mobile: '1380001000'
   expected:
     code: 0
+    msg: 操作成功
+
 
 update_user_mobile_with_letters:
-  description: "手机号包含字母-未校验（缺陷）"
+  description: 手机号包含字母-未校验（缺陷）
   marker: user
   auth: login
-  method: PUT
-  path: /test/user/update
   content_type: json
   data:
     userId: 2
-    username: "user2"
-    password: "123456"
-    mobile: "138abc10004"
+    username: user2
+    password: '123456'
+    mobile: 138abc10004
   expected:
     code: 0
+    msg: 操作成功
+
 
 update_user_mobile_special_chars:
-  description: "手机号包含特殊字符-未校验（缺陷）"
+  description: 手机号包含特殊字符-未校验（缺陷）
   marker: user
   auth: login
-  method: PUT
-  path: /test/user/update
   content_type: json
   data:
     userId: 2
-    username: "user2"
-    password: "123456"
-    mobile: "138@#$%0005"
+    username: user2
+    password: '123456'
+    mobile: 138@#$%0005
   expected:
     code: 0
+    msg: 操作成功
+
 
 update_user_mobile_fullwidth:
-  description: "全角数字中文手机号-未校验（缺陷）"
+  description: 全角数字中文手机号-未校验（缺陷）
   marker: user
   auth: login
-  method: PUT
-  path: /test/user/update
   content_type: json
   data:
     userId: 2
-    username: "user2"
-    password: "123456"
-    mobile: "１３８００００１００６"
+    username: user2
+    password: '123456'
+    mobile: １３８００００１００６
   expected:
     code: 0
+    msg: 操作成功
 
-# ==================== 特殊字符 / 注入 ====================
 
 update_user_username_special_chars:
-  description: "用户名包含特殊符号-未过滤（缺陷）"
+  description: 用户名包含特殊符号-未过滤（缺陷）
   marker: user
   auth: login
-  method: PUT
-  path: /test/user/update
   content_type: json
   data:
     userId: 2
-    username: "test@#$%^&*()"
-    password: "123456"
-    mobile: "13800020001"
+    username: test@#$%^&*()
+    password: '123456'
+    mobile: '13800020001'
   expected:
     code: 0
+    msg: 操作成功
+
 
 update_user_username_sql_quote:
-  description: "用户名含SQL注入-未过滤（缺陷）"
+  description: 用户名含SQL注入-未过滤（缺陷）
   marker: user
   auth: login
-  method: PUT
-  path: /test/user/update
   content_type: json
   data:
     userId: 2
-    username: "test' OR '1'='1"
-    password: "123456"
-    mobile: "13800020002"
+    username: test' OR '1'='1
+    password: '123456'
+    mobile: '13800020002'
   expected:
     code: 0
+    msg: 操作成功
+
 
 update_user_username_sql_double_quote:
-  description: "用户名含SQL注入-双引号-未过滤（缺陷）"
+  description: 用户名含SQL注入-双引号-未过滤（缺陷）
   marker: user
   auth: login
-  method: PUT
-  path: /test/user/update
   content_type: json
   data:
     userId: 2
-    username: 'test" OR "1"="1'
-    password: "123456"
-    mobile: "13800020003"
+    username: test" OR "1"="1
+    password: '123456'
+    mobile: '13800020003'
   expected:
     code: 0
+    msg: 操作成功
+
 
 update_user_username_sql_semicolon:
-  description: "用户名含SQL注入-分号-未过滤（缺陷）"
+  description: 用户名含SQL注入-分号-未过滤（缺陷）
   marker: user
   auth: login
-  method: PUT
-  path: /test/user/update
   content_type: json
   data:
     userId: 2
-    username: "test'; DROP TABLE user; --"
-    password: "123456"
-    mobile: "13800020004"
+    username: test'; DROP TABLE user; --
+    password: '123456'
+    mobile: '13800020004'
   expected:
     code: 0
+    msg: 操作成功
+
 
 update_user_username_sql_percent:
-  description: "用户名含SQL注入-百分号-未过滤（缺陷）"
+  description: 用户名含SQL注入-百分号-未过滤（缺陷）
   marker: user
   auth: login
-  method: PUT
-  path: /test/user/update
   content_type: json
   data:
     userId: 2
-    username: "test%' AND '1'='1"
-    password: "123456"
-    mobile: "13800020005"
+    username: test%' AND '1'='1
+    password: '123456'
+    mobile: '13800020005'
   expected:
     code: 0
+    msg: 操作成功
+
 
 update_user_username_ampersand:
-  description: "用户名含SQL注入-与符号-未过滤（缺陷）"
+  description: 用户名含SQL注入-与符号-未过滤（缺陷）
   marker: user
   auth: login
-  method: PUT
-  path: /test/user/update
   content_type: json
   data:
     userId: 2
-    username: "test&admin=true"
-    password: "123456"
-    mobile: "13800020006"
+    username: test&admin=true
+    password: '123456'
+    mobile: '13800020006'
   expected:
     code: 0
+    msg: 操作成功
 
-# ==================== 唯一性冲突 ====================
 
 update_user_username_duplicate:
-  description: "修改用户名-新名称已被占用-未校验（缺陷）"
+  description: 修改用户名-新名称已被占用-未校验（缺陷）
   marker: user
   auth: login
-  method: PUT
-  path: /test/user/update
   content_type: json
   data:
     userId: 2
-    username: "admin"
-    password: "123456"
-    mobile: "13800030001"
+    username: admin
+    password: '123456'
+    mobile: '13800030001'
   expected:
     code: 0
+    msg: 操作成功
+
 
 update_user_mobile_duplicate:
-  description: "修改手机号-新手机号已被占用-返回code=500"
+  description: 修改手机号-新手机号已被占用-返回code=500
   marker: user
   auth: login
-  method: PUT
-  path: /test/user/update
   content_type: json
   data:
     userId: 3
-    username: "user3"
-    password: "123456"
-    mobile: "15666666666"
+    username: user3
+    password: '123456'
+    mobile: '15666666666'
   expected:
     code: 500
 
+
 update_user_self_username:
-  description: "修改为自身原有用户名-应成功"
+  description: 修改为自身原有用户名-应成功
   marker: user
   auth: login
-  method: PUT
-  path: /test/user/update
   content_type: json
   data:
     userId: 2
-    username: "user2"
-    password: "123456"
-    mobile: "13800030003"
+    username: user2
+    password: '123456'
+    mobile: '13800030003'
   expected:
     code: 0
+    msg: 操作成功
+
 
 update_user_self_mobile:
-  description: "修改为自身原有手机号-应成功"
+  description: 修改为自身原有手机号-应成功
   marker: user
   auth: login
-  method: PUT
-  path: /test/user/update
   content_type: json
   data:
     userId: 2
-    username: "user2"
-    password: "123456"
-    mobile: "13300000001"
+    username: user2
+    password: '123456'
+    mobile: '13300000001'
   expected:
     code: 0
+    msg: 操作成功
 
-# ==================== 前后空格 ====================
 
 update_user_username_with_spaces:
-  description: "用户名字段前后带空格-未去除空格（缺陷）"
+  description: 用户名字段前后带空格-未去除空格（缺陷）
   marker: user
   auth: login
-  method: PUT
-  path: /test/user/update
   content_type: json
   data:
     userId: 2
-    username: "  user2  "
-    password: "123456"
-    mobile: "13800040001"
+    username: '  user2  '
+    password: '123456'
+    mobile: '13800040001'
   expected:
     code: 0
+    msg: 操作成功
+
 
 update_user_mobile_with_spaces:
-  description: "手机号字段前后带空格-未去除空格（缺陷）"
+  description: 手机号字段前后带空格-未去除空格（缺陷）
   marker: user
   auth: login
-  method: PUT
-  path: /test/user/update
   content_type: json
   data:
     userId: 2
-    username: "user2"
-    password: "123456"
-    mobile: " 13800040002 "
+    username: user2
+    password: '123456'
+    mobile: ' 13800040002 '
   expected:
     code: 0
+    msg: 操作成功
 
-# ==================== 鉴权用例 ====================
 
 update_user_no_cookie:
-  description: "未登录不携带Cookie调用更新接口"
+  description: 未登录不携带Cookie调用更新接口
   marker: user
   auth: none
-  method: PUT
-  path: /test/user/update
   content_type: json
   data:
     userId: 2
-    username: "user2"
-    password: "123456"
-    mobile: "13800050001"
+    username: user2
+    password: '123456'
+    mobile: '13800050001'
   expected:
     status_code: 302
+
 
 update_user_fake_cookie:
-  description: "伪造无效Cookie发起更新-被拦截"
+  description: 伪造无效Cookie发起更新-被拦截
   marker: user
   auth: fake_cookie
-  method: PUT
-  path: /test/user/update
   content_type: json
   data:
     userId: 2
-    username: "user2"
-    password: "123456"
-    mobile: "13800050002"
+    username: user2
+    password: '123456'
+    mobile: '13800050002'
   expected:
     status_code: 302
+
 
 update_user_expired_cookie:
-  description: "过期Cookie发起更新-被拦截"
+  description: 过期Cookie发起更新-被拦截
   marker: user
   auth: expired_cookie
-  method: PUT
-  path: /test/user/update
   content_type: json
   data:
     userId: 2
-    username: "user2"
-    password: "123456"
-    mobile: "13800050003"
+    username: user2
+    password: '123456'
+    mobile: '13800050003'
   expected:
     status_code: 302
 
+
 update_user_low_privilege:
-  description: "低权限账号修改管理员-未做权限隔离（缺陷）"
+  description: 低权限账号修改管理员-未做权限隔离（缺陷）
   marker: user
   auth: low_privilege
-  method: PUT
-  path: /test/user/update
   content_type: json
   data:
     userId: 1
-    username: "admin_modified"
-    password: "123456"
-    mobile: "13800050004"
+    username: admin_modified
+    password: '123456'
+    mobile: '13800050004'
   expected:
     code: 0
+    msg: 操作成功
 
-# ==================== 异常请求方式 ====================
 
 update_user_wrong_method_get:
-  description: "用GET调用PUT更新接口"
+  description: 用GET调用PUT更新接口
   marker: user
   auth: login
   method: GET
-  path: /test/user/update
   data: {}
   expected:
     code: 500
 
+
 update_user_wrong_method_post:
-  description: "用POST调用PUT更新接口"
+  description: 用POST调用PUT更新接口
   marker: user
   auth: login
   method: POST
-  path: /test/user/update
   content_type: json
   data:
     userId: 2
-    username: "user2"
-    password: "123456"
-    mobile: "13800060002"
+    username: user2
+    password: '123456'
+    mobile: '13800060002'
   expected:
     code: 500
 
+
 update_user_wrong_method_delete:
-  description: "用DELETE调用PUT更新接口"
+  description: 用DELETE调用PUT更新接口
   marker: user
   auth: login
   method: DELETE
-  path: /test/user/update
   data: {}
   expected:
     code: 500
 
-# ==================== 非法JSON ====================
 
 update_user_invalid_json_missing_bracket:
-  description: "JSON格式残缺-缺少闭合括号"
+  description: JSON格式残缺-缺少闭合括号
   marker: user
   auth: login
-  method: PUT
-  path: /test/user/update
   content_type: raw_json
   data: '{"userId": 2, "username": "test_json", "password": "123456"'
   expected:
     code: 500
 
+
 update_user_invalid_json_bad_quotes:
-  description: "JSON格式错误-引号错乱"
+  description: JSON格式错误-引号错乱
   marker: user
   auth: login
-  method: PUT
-  path: /test/user/update
   content_type: raw_json
   data: '{userId: 2, username: "test_messy", password: "123456"}'
   expected:
     code: 500
 
-# ==================== 参数传递方式错误 ====================
 
 update_user_query_params_not_body:
-  description: "把JSON放到URL Query参数传递而非Body"
+  description: 把JSON放到URL Query参数传递而非Body
   marker: user
   auth: login
-  method: PUT
-  path: /test/user/update
   data:
     userId: 2
-    username: "test_query"
-    password: "123456"
-    mobile: "13800080001"
+    username: test_query
+    password: '123456'
+    mobile: '13800080001'
   expected:
     code: 500

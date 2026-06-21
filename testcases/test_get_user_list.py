@@ -1,11 +1,11 @@
 """
-用户管理 - 获取用户列表 (GET /test/user/list)
+用户管理 - 获取用户列表
 """
-import allure
-import pytest
+import allure, pytest
 from utils.data_reader import load_yaml
-from utils.request_helper import send_request
-from utils.auth_helper import setup_auth
+from utils.auth_utils import setup_auth
+from utils.assert_utils import assert_that
+from api.user_api import UserApi
 from core.api_client import ApiClient
 
 _data = load_yaml("test_get_user_list.yaml")
@@ -14,61 +14,49 @@ _data_list = [
     for k, v in _data.items()
 ]
 
-
 @allure.feature("用户管理")
 class TestUserList:
-
     @allure.story("获取用户列表")
     @pytest.mark.parametrize("case_id, case", _data_list)
     def test_user_list(self, case_id, case, clean_data):
         allure.dynamic.title(case["description"])
         expected = case.get("expected", {})
+        method = case.get("method", "GET")
+        req = case.get("data", {})
 
         client = ApiClient()
         setup_auth(client, case.get("auth", "login"))
 
-        resp = send_request(
-            client, case.get("method", "GET"), case["path"],
-            case.get("data", {}),
-            allow_redirects=(expected.get("status_code") != 302),
-        )
+        if method != "GET":
+            resp = getattr(client, method.lower())("/test/user/list", data=req)
+        elif expected.get("status_code") == 302:
+            resp = client.get("/test/user/list", params=req, allow_redirects=False)
+        else:
+            resp = UserApi.list(client, req)
 
         if "status_code" in expected:
-            assert resp.status_code == expected["status_code"]
-            return
-        assert resp.status_code == 200
-        data = resp.json()
-        assert data.get("code") == expected.get("code")
+            assert_that.status_code(resp, expected["status_code"]); return
+        if expected.get("code") == 0:
+            assert_that.success(resp, expected.get('msg'))
+        else:
+            assert_that.fail(resp)
 
-        # 列表特有校验
-        user_list = data.get("data", [])
+        if "data_fields" in expected:
+            assert_that.data_fields(resp, expected["data_fields"])
 
-        if expected.get("data_is_list"):
-            assert isinstance(user_list, list)
-        if expected.get("has_data"):
-            assert len(user_list) > 0, "列表为空"
-
+        u = resp.json().get("data", [])
+        if expected.get("has_data"): assert len(u) > 0
         if "required_fields" in expected:
-            for i, u in enumerate(user_list):
-                for f in expected["required_fields"]:
-                    assert f in u, f"第{i}条缺失字段: {f}"
-
+            for f in expected["required_fields"]:
+                for i, x in enumerate(u): assert f in x, f"[{i}]缺{f}"
         if "exact_fields" in expected:
-            allowed = set(expected["exact_fields"])
-            for i, u in enumerate(user_list):
-                extra = set(u.keys()) - allowed
-                assert not extra, f"第{i}条冗余: {extra}"
-
+            a = set(expected["exact_fields"])
+            for i, x in enumerate(u): assert not set(x.keys())-a, f"[{i}]冗余"
         if "unique_field" in expected:
-            field = expected["unique_field"]
-            vals = [u[field] for u in user_list if field in u]
-            dups = {v for v in vals if vals.count(v) > 1}
-            assert not dups, f"{field} 重复: {dups}"
-
+            f = expected["unique_field"]; vv = [x[f] for x in u if f in x]
+            assert len(vv) == len(set(vv)), f"{f}重复"
         if "field_types" in expected:
-            pt = {"int": int, "str": str, "float": float, "bool": bool}
+            pt = {"int": int, "str": str}
             for f, t in expected["field_types"].items():
-                for i, u in enumerate(user_list):
-                    if f in u:
-                        assert isinstance(u[f], pt.get(t, str)), \
-                            f"第{i}条 {f} 类型错: 期望{t}"
+                for i, x in enumerate(u):
+                    if f in x: assert isinstance(x[f], pt.get(t, str))

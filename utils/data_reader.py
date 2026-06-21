@@ -10,7 +10,6 @@ DATA_DIR = Path(__file__).parent.parent / "data"
 def load_yaml(filename: str) -> dict:
     """读取 data 目录下的 YAML 文件，返回字典"""
     filepath = DATA_DIR / filename
-    print(filepath)
     with open(filepath, "r", encoding="utf-8") as f:
         return yaml.safe_load(f)
 

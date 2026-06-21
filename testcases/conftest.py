@@ -3,7 +3,7 @@ testcases 层级 conftest - 测试用例专用 fixtures
 """
 import pytest
 from utils.data_reader import load_yaml
-from utils.db_helper import DBHelper
+from utils.db_utils import DBHelper
 
 
 @pytest.fixture(scope="module")

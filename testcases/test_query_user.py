@@ -1,11 +1,11 @@
 """
-用户管理 - 获取用户详细信息 (GET /test/user/{userId})
+用户管理 - 查询用户详细信息
 """
-import allure
-import pytest
+import allure, pytest
 from utils.data_reader import load_yaml
-from utils.request_helper import send_request
-from utils.auth_helper import setup_auth
+from utils.auth_utils import setup_auth
+from utils.assert_utils import assert_that
+from api.user_api import UserApi
 from core.api_client import ApiClient
 
 _data = load_yaml("test_query_user.yaml")
@@ -14,42 +14,45 @@ _data_list = [
     for k, v in _data.items()
 ]
 
-
 @allure.feature("用户管理")
 class TestQueryUser:
-
     @allure.story("获取用户详细信息")
     @pytest.mark.parametrize("case_id, case", _data_list)
     def test_query_user(self, case_id, case, clean_data):
         allure.dynamic.title(case["description"])
         expected = case.get("expected", {})
+        method = case.get("method", "GET")
+        uid = case.get("userId", "")
+        req = case.get("data", {})
 
         client = ApiClient()
         setup_auth(client, case.get("auth", "login"))
 
-        resp = send_request(
-            client, case.get("method", "GET"), case["path"],
-            case.get("data", {}),
-            allow_redirects=(expected.get("status_code") != 302),
-        )
+        if expected.get("status_code") == 302:
+            resp = client.get(f"/test/user/{uid}", params=req, allow_redirects=False)
+        elif method != "GET":
+            resp = getattr(client, method.lower())(f"/test/user/{uid}", data=req)
+        elif uid and uid not in ("user",):
+            resp = UserApi.detail(client, uid)
+        else:
+            resp = client.get("/test/user", params=req)
 
         if "status_code" in expected:
-            assert resp.status_code == expected["status_code"]
-            return
-        assert resp.status_code == 200
-        data = resp.json()
-        assert data.get("code") == expected.get("code")
+            assert_that.status_code(resp, expected["status_code"]); return
+        if expected.get("code") == 0:
+            assert_that.success(resp, expected.get('msg'))
+        else:
+            assert_that.fail(resp)
 
-        # 列表/详情对象额外校验
+        if "data_fields" in expected:
+            assert_that.data_fields(resp, expected["data_fields"])
+
         if "required_fields" in expected:
-            user = data.get("data", {})
+            user = resp.json().get("data", {})
             for f in expected["required_fields"]:
-                assert f in user, f"缺失字段: {f}"
-
+                assert f in user, f"缺失: {f}"
         if "field_types" in expected:
-            user = data.get("data", {})
-            pt = {"int": int, "str": str, "float": float, "bool": bool}
+            user = resp.json().get("data", {})
+            pt = {"int": int, "str": str}
             for f, t in expected["field_types"].items():
-                if f in user:
-                    assert isinstance(user[f], pt.get(t, str)), \
-                        f"{f} 类型错误: 期望{t}"
+                if f in user: assert isinstance(user[f], pt.get(t, str))

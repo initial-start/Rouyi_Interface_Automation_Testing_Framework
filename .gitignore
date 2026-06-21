@@ -22,3 +22,11 @@ venv/
 # 临时文件
 *.tmp
 .DS_Store
+
+# pytest
+.pytest_cache/
+
+# 生成的文档/报告
+*.xlsx
+*.docx
+生成*.py
