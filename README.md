@@ -17,15 +17,16 @@ Rouyi_Management_System/
 ├─ conftest.py、pytest.ini、run.py、requirements.txt # 全局夹具、pytest 配置、运行入口、依赖清单
 ├─ config/ # 全局配置文件 settings.yaml
 ├─ core/ # 核心封装：请求客户端、配置加载、日志封装
-├─ utils/ # 工具类：请求分发、认证处理、数据库、yaml 读取、断言工具
+├─ api/ # 接口封装层：按模块封装接口路径和请求方式
+├─ utils/ # 工具类：断言封装、认证处理、数据库操作、yaml 读取
 ├─ data/ # YAML 测试用例：登录、用户增删改查、预置数据
 ├─ testcases/ # 业务测试脚本 + 用例级前后置夹具
 ├─ reports/ # Allure 测试报告原始数据
 └─ logs/ # 运行日志文件
 ### 接口执行调用链
-test_xxx.py → request_helper.send_request() → auth_helper.setup_auth() → api_client.ApiClient → requests.Session
+test_xxx.py → UserApi.xxx() → api_client.ApiClient → requests.Session
 ### 数据驱动执行数据流
-data/*.yaml → data_reader.load_yaml() → pytest参数化分发场景 → clean_data夹具前置造数 → 执行接口测试 → clean_data后置清理脏数据
+data/*.yaml → data_reader.load_yaml() → pytest 参数化分发 → clean_data 前置造数 → 执行接口测试 → clean_data 后置清理
 
 ## 框架核心亮点
 1. **数据环境自闭环**：通过Fixture自动执行前置造测试数据、用例执行完成自动清理脏数据，避免主键/唯一索引冲突，用例可重复稳定执行
